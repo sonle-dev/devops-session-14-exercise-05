@@ -1,0 +1,27 @@
+== 1. Tạo cảnh báo trong Grafana qua API (như bấm trên giao diện)
+data source: 200
+thư mục: 200
+contact point: 202
+policy: 202
+luật: 201
+chu kỳ 10 giây: 200
+Cụm Alertmanager:
+"address":"172.23.0.7:9094"
+"address":"172.23.0.5:9094"
+"status":"ready"
+== 2. shop-api chết, mọi thứ còn sống
+TIN /alertmanager firing ShopApiDown
+TIN /grafana firing GrafanaShopApiDown
+2 Alertmanager cùng nhận cảnh báo, số tin gửi ra: 1
+== 3. Grafana sập, thêm alertmanager-1 sập, rồi shop-api chết lần nữa
+2026-12-30T08:31:30.160310295Z TIN /alertmanager firing ShopApiDown
+2026-12-30T08:32:07.659339239Z TIN /grafana firing GrafanaShopApiDown
+2026-12-30T08:32:30.110483063Z TIN /alertmanager resolved ShopApiDown
+2026-12-30T08:32:37.652500969Z TIN /grafana resolved GrafanaShopApiDown
+2026-12-30T08:33:20.044660936Z TIN /alertmanager firing ShopApiDown
+Tin từ Alertmanager lần này: 1, từ Grafana: 0
+== 4. Luật tạo trên giao diện nằm ở đâu?
+Grafana sống lại: "title":"GrafanaShopApiDown"
+Trong thư mục dự án (Git): không có
+Tạo lại container, không giữ volume: []
+== PASS

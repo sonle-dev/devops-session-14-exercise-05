@@ -1,0 +1,8 @@
+groups:
+  - name: shop
+    rules:
+      - alert: ShopApiDown
+        expr: up{job="shop-api"} == 0
+        for: 5s
+        labels: {severity: critical}
+        annotations: {summary: "shop-api không phản hồi"}

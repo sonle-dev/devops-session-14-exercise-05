@@ -1,0 +1,45 @@
+services:
+  # Đóng vai dịch vụ cần giám sát. Dùng node-exporter cho nhẹ.
+  shop-api:
+    image: prom/node-exporter:latest
+
+  prometheus:
+    image: prom/prometheus:latest
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./alert_rules.yml:/etc/prometheus/alert_rules.yml:ro
+
+  alertmanager-1: &am
+    image: prom/alertmanager:latest
+    command:
+      - '--config.file=/etc/alertmanager/alertmanager.yml'
+      - '--cluster.peer=alertmanager-1:9094'
+      - '--cluster.peer=alertmanager-2:9094'
+    volumes:
+      - ./alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+  alertmanager-2: *am
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "127.0.0.1:3145:3000"
+    environment:
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+
+  # Đóng vai Slack: ghi lại ai gửi gì
+  hop-thu:
+    image: python:3-alpine
+    environment: { PYTHONUNBUFFERED: "1" }
+    command:
+      - python
+      - -c
+      - |
+        import json, http.server as h
+        class H(h.BaseHTTPRequestHandler):
+            def do_POST(s):
+                b = json.loads(s.rfile.read(int(s.headers['Content-Length'])))
+                print('TIN', s.path, b['status'], b['alerts'][0]['labels']['alertname'], flush=True)
+                s.send_response(200); s.end_headers()
+            def log_message(*a): pass
+        h.HTTPServer(('', 80), H).serve_forever()
